@@ -3,8 +3,11 @@ package se.edu.streamdemo;
 import se.edu.streamdemo.data.Datamanager;
 import se.edu.streamdemo.task.Deadline;
 import se.edu.streamdemo.task.Task;
+import se.edu.streamdemo.task.TaskComparator;
 
 import java.util.ArrayList;
+
+import static java.util.stream.Collectors.toList;
 
 public class Main {
 
@@ -24,6 +27,9 @@ public class Main {
 
         System.out.println("Total number of deadlines (iteration): " + countDeadlines((tasksData)));
         System.out.println("Total number of deadlines (stream): " + countDeadlinesUsingStreams(tasksData));
+
+        ArrayList<Task> filteredData = filterList(tasksData, "11");
+        printAllData(filteredData);
     }
 
     private static void printWelcomeMessage() {
@@ -52,7 +58,6 @@ public class Main {
             System.out.println(t);
         }
     }
-
     public static void printAllDataUsingStreams(ArrayList<Task> tasks) {
         System.out.println("Printing data using iteration...");
         tasks.stream()
@@ -67,10 +72,17 @@ public class Main {
         }
     }
     public static void printDeadlinesUsingStreams(ArrayList<Task> tasks) {
-        System.out.println("Printing deadlines using iteration...");
+        System.out.println("Printing deadlines using streams...");
         // parallelization will mess up the order
-        tasks.parallelStream()
+        tasks.stream()
                 .filter((Task t) -> t instanceof Deadline)
+                .sorted((Task t1, Task t2) -> t1.getDescription().compareToIgnoreCase(t2.getDescription()))
                 .forEach(System.out::println);
+    }
+    public static ArrayList<Task> filterList(ArrayList<Task> tasks, String filteredStrings){
+        ArrayList<Task> filteredList = (ArrayList<Task>) tasks.stream()
+                .filter(t -> t.getDescription().contains(filteredStrings))
+                .collect(toList());
+        return filteredList;
     }
 }
